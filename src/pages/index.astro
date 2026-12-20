@@ -1,0 +1,18 @@
+---
+/** tarjeta.jenrett.com → lleva a la tarjeta principal. */
+import { cards } from "../config/cards";
+const target = `/${cards[0].slug}`;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <meta name="robots" content="noindex" />
+    <title>JENRETT · Tarjetas digitales</title>
+  </head>
+  <body style="background:#030c15;color:#e8f0f7;font-family:system-ui">
+    <p><a href={target} style="color:#0cd6ff">Abrir tarjeta JENRETT</a></p>
+  </body>
+</html>

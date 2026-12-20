@@ -1,0 +1,23 @@
+---
+/**
+ * Logotipo oficial JENRETT.
+ * - "lockup": cubos + JENRETT (para el encabezado, donde el lema no sería legible).
+ * - "full": logo completo con "Soluciones digitales" (pie de página, presentaciones).
+ */
+interface Props { variant?: 'lockup' | 'full'; height?: number; class?: string }
+const { variant = 'lockup', height = 40, class: className } = Astro.props;
+const src = variant === 'full' ? '/brand/jenrett-logo.png' : '/brand/jenrett-lockup.png';
+const ratio = variant === 'full' ? 669 / 218 : 661 / 210;
+---
+<img
+  class:list={['logo', className]}
+  src={src}
+  alt="JENRETT Soluciones Digitales"
+  width={Math.round(height * ratio)}
+  height={height}
+  decoding="async"
+/>
+
+<style>
+  .logo { height: auto; max-width: 100%; }
+</style>

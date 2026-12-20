@@ -1,0 +1,44 @@
+/**
+ * Tarjetas digitales del equipo JENRETT.
+ * Cada tarjeta vive en tarjeta.jenrett.com/<slug> y se abre al escanear el QR
+ * de la tarjeta física. Para agregar a alguien, copia un bloque y cambia los datos.
+ *
+ * - photo: archivo dentro de /public/team (ej. "michael.jpg"). Si no hay, se usan las iniciales.
+ * - phone: formato internacional; es el número que se guarda en la agenda.
+ */
+export interface Card {
+  slug: string;
+  firstName: string;
+  lastName: string;
+  title: string;
+  company: string;
+  phone: string;
+  email: string;
+  website: string;
+  instagram?: string;
+  linkedin?: string;
+  photo?: string;
+  /** Color de acento del holograma. */
+  accent?: string;
+}
+
+export const cards: Card[] = [
+  {
+    slug: "michael",
+    firstName: "Michael",
+    lastName: "Ramírez", // TODO: confirmar apellido
+    title: "Fundador · JENRETT SpA", // TODO: confirmar cargo
+    company: "JENRETT SpA",
+    phone: "+56 9 8639 7333", // TODO: confirmar número para la agenda
+    email: "contacto@jenrett.com", // TODO: confirmar correo
+    website: "https://www.jenrett.com",
+    instagram: "https://www.instagram.com/jenrett.soluciones/",
+    linkedin: "https://www.linkedin.com/company/jenrett/",
+    photo: undefined, // ej. "michael.jpg" en /public/team
+    accent: "#0cd6ff",
+  },
+];
+
+export const SITE = "https://tarjeta.jenrett.com";
+export const cardUrl = (c: Card) => `${SITE}/${c.slug}`;
+export const initials = (c: Card) => `${c.firstName[0] ?? ""}${c.lastName[0] ?? ""}`.toUpperCase();
