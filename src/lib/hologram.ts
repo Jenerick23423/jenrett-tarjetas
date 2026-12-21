@@ -86,57 +86,52 @@ async function frontTexture(d: HoloData) {
 
   // Logo arriba
   if (logo) {
-    const lw = 300, lh = (lw * logo.height) / logo.width;
-    g.drawImage(logo, (W - lw) / 2, m + 60, lw, lh);
+    const lw = 240, lh = (lw * logo.height) / logo.width;
+    g.drawImage(logo, (W - lw) / 2, m + 40, lw, lh);
   }
 
-  // Foto (o iniciales) en círculo con anillo de luz
-  const cx = W / 2, cy = 560, r = 230;
-  const ring = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  ring.addColorStop(0, BRAND.blue);
-  ring.addColorStop(0.5, BRAND.cyan);
-  ring.addColorStop(1, BRAND.green);
+  // Foto grande: ocupa casi todo el ancho de la tarjeta (o iniciales si no hay foto)
+  const cx = W / 2;
+  const px = m + 34, py = m + 150, pw = W - 2 * (m + 34), ph = 780;
   g.save();
-  g.shadowColor = BRAND.cyan;
-  g.shadowBlur = 40;
-  g.beginPath(); g.arc(cx, cy, r + 14, 0, Math.PI * 2);
+  g.shadowColor = BRAND.cyan; g.shadowBlur = 36;
+  roundRect(g, px - 6, py - 6, pw + 12, ph + 12, 40);
+  const ring = g.createLinearGradient(px, py, px + pw, py + ph);
+  ring.addColorStop(0, BRAND.blue); ring.addColorStop(0.5, BRAND.cyan); ring.addColorStop(1, BRAND.green);
   g.fillStyle = ring; g.fill();
   g.restore();
-  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = "#06141f"; g.fill();
   g.save();
-  g.beginPath(); g.arc(cx, cy, r - 6, 0, Math.PI * 2); g.clip();
+  roundRect(g, px, py, pw, ph, 34); g.clip();
   if (photo) {
-    const s = Math.max((2 * r) / photo.width, (2 * r) / photo.height);
-    const pw = photo.width * s, ph = photo.height * s;
-    g.drawImage(photo, cx - pw / 2, cy - ph / 2, pw, ph);
+    const s = Math.max(pw / photo.width, ph / photo.height);
+    const iw = photo.width * s, ih = photo.height * s;
+    g.drawImage(photo, px + (pw - iw) / 2, py + (ph - ih) * 0.35, iw, ih);
   } else {
-    const ig = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-    ig.addColorStop(0, "#0e3550"); ig.addColorStop(1, "#071826");
-    g.fillStyle = ig; g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-    g.fillStyle = "#e8f0f7"; g.font = `800 190px ${FONT}`;
+    g.fillStyle = "#0e3550"; g.fillRect(px, py, pw, ph);
+    g.fillStyle = "#e8f0f7"; g.font = `800 260px ${FONT}`;
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(d.initials, cx, cy + 8);
+    g.fillText(d.initials, cx, py + ph / 2);
   }
   g.restore();
 
   // Nombre, cargo y dirección
   g.textAlign = "center"; g.textBaseline = "alphabetic";
   g.fillStyle = "#ffffff";
-  fitText(g, d.first, 300, 96, W - 200);
-  g.fillText(d.first, cx, 930);
+  fitText(g, d.first, 300, 74, W - 200);
+  g.fillText(d.first, cx, 1052);
   const lastGrad = g.createLinearGradient(200, 0, W - 200, 0);
   lastGrad.addColorStop(0, "#ffffff"); lastGrad.addColorStop(0.55, "#dff8ff"); lastGrad.addColorStop(1, "#a5da2e");
   g.fillStyle = lastGrad;
-  fitText(g, d.last, 800, 108, W - 200);
-  g.fillText(d.last, cx, 1040);
+  fitText(g, d.last, 800, 84, W - 200);
+  g.fillText(d.last, cx, 1136);
   g.fillStyle = "#8fb0c6";
-  fitText(g, d.title, 500, 44, W - 220);
-  g.fillText(d.title, cx, 1120);
+  fitText(g, d.title, 500, 38, W - 220);
+  g.fillText(d.title, cx, 1196);
   // Línea y pie
   g.fillStyle = "rgba(12,214,255,0.55)";
-  g.fillRect(cx - 70, 1170, 140, 4);
+  g.fillRect(cx - 70, 1228, 140, 4);
   g.fillStyle = BRAND.cyan; g.font = `600 34px ui-monospace, Menlo, monospace`;
-  g.fillText("TARJETA.JENRETT.COM", cx, 1250);
+  g.fillText("TARJETA.JENRETT.COM", cx, 1290);
 
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -207,7 +202,7 @@ export async function buildHologram(d: HoloData): Promise<string> {
   scene.add(beam);
 
   // --- Tarjeta (frente y reverso)
-  const [front, back] = await Promise.all([frontTexture(d), backTexture()]);
+  const front = await frontTexture(d);
   const CW = 0.26, CH = (CW * 1400) / 1024, CD = 0.006;
   const edge = new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 1.1, roughness: 0.4 });
   const faceMat = (map: THREE.Texture) =>
@@ -215,7 +210,7 @@ export async function buildHologram(d: HoloData): Promise<string> {
   // Orden de caras de BoxGeometry: +x, -x, +y, -y, +z (frente), -z (reverso)
   const card = new THREE.Mesh(
     new RoundedBoxGeometry(CW, CH, CD, 4, 0.012),
-    [edge, edge, edge, edge, faceMat(front), faceMat(back)],
+    [edge, edge, edge, edge, faceMat(front), faceMat(front)],  // igual por ambos lados
   );
   card.name = "Tarjeta";
   const cardY = 0.085 + CH / 2;
@@ -226,9 +221,9 @@ export async function buildHologram(d: HoloData): Promise<string> {
   const s = 0.045;
   const cubes = [
     // separados de la tarjeta y entre sí (antes se incrustaban en el borde superior)
-    { m: cube(BRAND.blue, s), p: new THREE.Vector3(0.034, cardY + CH / 2 + 0.205, 0) },
-    { m: cube(BRAND.white, s), p: new THREE.Vector3(-0.034, cardY + CH / 2 + 0.14, 0) },
-    { m: cube(BRAND.green, s), p: new THREE.Vector3(0.034, cardY + CH / 2 + 0.075, 0) },
+    { m: cube(BRAND.blue, s), p: new THREE.Vector3(0.034, cardY + CH / 2 + 0.16, 0) },
+    { m: cube(BRAND.white, s), p: new THREE.Vector3(-0.034, cardY + CH / 2 + 0.11, 0) },
+    { m: cube(BRAND.green, s), p: new THREE.Vector3(0.034, cardY + CH / 2 + 0.06, 0) },
   ];
   const iso = new THREE.Euler(Math.atan(1 / Math.SQRT2), Math.PI / 4, 0);
   cubes.forEach((c, i) => { c.m.name = `Cubo${i}`; c.m.position.copy(c.p); c.m.rotation.copy(iso); scene.add(c.m); });
