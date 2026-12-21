@@ -20,6 +20,8 @@ export interface Card {
   photo?: string;
   /** Foto liviana (JPG cuadrado) que se guarda en la agenda; si no hay, se usa photo. */
   vcardPhoto?: string;
+  /** "empresa": la tarjeta general de JENRETT (logo en vez de foto). */
+  kind?: "empresa";
   /** Color de acento del holograma. */
   accent?: string;
 }
