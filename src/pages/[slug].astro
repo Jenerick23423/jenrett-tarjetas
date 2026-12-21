@@ -3,6 +3,8 @@
  * Tarjeta digital con holograma 3D y realidad aumentada.
  * Se abre al escanear el QR de la tarjeta física: tarjeta.jenrett.com/<slug>
  */
+import fs from "node:fs";
+import path from "node:path";
 import Logo from "../components/Logo.astro";
 import { cards, cardUrl, initials, type Card } from "../config/cards";
 
@@ -15,6 +17,8 @@ const wa = `https://wa.me/${card.phone.replace(/\D/g, "")}?text=${encodeURICompo
 const tel = `tel:${card.phone.replace(/\s/g, "")}`;
 const photoUrl = card.photo ? `/team/${card.photo}` : "";
 const url = cardUrl(card);
+// Modelo 3D ya exportado (public/models/<slug>.glb): Android lo necesita como archivo real para abrir la AR.
+const modelUrl = fs.existsSync(path.join(process.cwd(), "public", "models", `${card.slug}.glb`)) ? `/models/${card.slug}.glb` : "";
 
 const actions = [
   { label: "WhatsApp", href: wa, ext: true, color: "#93cf2b", icon: "M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z M9 8.6c.2-.5.6-.6 1-.5l.9 2-.7.9c.5 1.1 1.4 2 2.6 2.6l.9-.7 2 .9c.1.4 0 .8-.5 1-1.6.9-6.6-2.8-6.2-6.2Z" },
@@ -53,7 +57,7 @@ const actions = [
       <!-- Holograma: el modelo 3D se genera en el navegador con la foto y los datos -->
       <section class="holo" data-holo
         data-name={fullName} data-first={card.firstName} data-last={card.lastName}
-        data-title={card.title} data-photo={photoUrl} data-initials={initials(card)} data-accent={card.accent ?? "#0cd6ff"}>
+        data-title={card.title} data-photo={photoUrl} data-initials={initials(card)} data-accent={card.accent ?? "#0cd6ff"} data-model={modelUrl}>
         <model-viewer
           class="mv"
           alt={`Holograma 3D de ${fullName}, JENRETT`}
@@ -129,9 +133,10 @@ const actions = [
 
       (async () => {
         try {
+          const staticModel = holo.dataset.model;
           const [, url] = await Promise.all([
             customElements.whenDefined("model-viewer"),
-            buildHologram({
+            staticModel ? Promise.resolve(staticModel) : buildHologram({
               first: holo.dataset.first!, last: holo.dataset.last!, title: holo.dataset.title!,
               photo: holo.dataset.photo || "", initials: holo.dataset.initials!, accent: holo.dataset.accent!,
             }),
