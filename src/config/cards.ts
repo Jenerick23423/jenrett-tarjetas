@@ -28,20 +28,6 @@ export interface Card {
 
 export const cards: Card[] = [
   {
-    slug: "jenrett",
-    kind: "empresa",
-    firstName: "JENRETT",
-    lastName: "",
-    title: "Contacto general",
-    company: "JENRETT SpA",
-    phone: "+56 9 8639 7333",
-    email: "contacto@jenrett.com",
-    website: "https://www.jenrett.com",
-    instagram: "https://www.instagram.com/jenrett.soluciones/",
-    linkedin: "https://www.linkedin.com/company/jenrett/",
-    accent: "#0cd6ff",
-  },
-  {
     slug: "michael",
     firstName: "Michael",
     lastName: "Ramírez", // TODO: confirmar apellido
