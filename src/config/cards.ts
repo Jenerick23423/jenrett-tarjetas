@@ -18,6 +18,8 @@ export interface Card {
   instagram?: string;
   linkedin?: string;
   photo?: string;
+  /** Foto liviana (JPG cuadrado) que se guarda en la agenda; si no hay, se usa photo. */
+  vcardPhoto?: string;
   /** Color de acento del holograma. */
   accent?: string;
 }
@@ -34,7 +36,8 @@ export const cards: Card[] = [
     website: "https://www.jenrett.com",
     instagram: "https://www.instagram.com/jenrett.soluciones/",
     linkedin: "https://www.linkedin.com/company/jenrett/",
-    photo: undefined, // ej. "michael.jpg" en /public/team
+    photo: "michael-holo.png", // retrato en estilo holograma (fondo transparente)
+    vcardPhoto: "michael-vcard.jpg",
     accent: "#0cd6ff",
   },
 ];
