@@ -20,11 +20,27 @@ export interface Card {
   photo?: string;
   /** Foto liviana (JPG cuadrado) que se guarda en la agenda; si no hay, se usa photo. */
   vcardPhoto?: string;
+  /** "empresa": la tarjeta general de JENRETT (logo en vez de foto). */
+  kind?: "empresa";
   /** Color de acento del holograma. */
   accent?: string;
 }
 
 export const cards: Card[] = [
+  {
+    slug: "jenrett",
+    kind: "empresa",
+    firstName: "JENRETT",
+    lastName: "",
+    title: "Contacto general",
+    company: "JENRETT SpA",
+    phone: "+56 9 8639 7333",
+    email: "contacto@jenrett.com",
+    website: "https://www.jenrett.com",
+    instagram: "https://www.instagram.com/jenrett.soluciones/",
+    linkedin: "https://www.linkedin.com/company/jenrett/",
+    accent: "#0cd6ff",
+  },
   {
     slug: "michael",
     firstName: "Michael",

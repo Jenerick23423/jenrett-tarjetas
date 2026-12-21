@@ -8,7 +8,7 @@ import path from "node:path";
 import Logo from "./Logo.astro";
 import { cards, cardUrl, initials, type Card } from "../config/cards";
 
-const waFor = (card: Card) => `https://wa.me/${card.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${card.firstName}, te contacto desde la tarjeta JENRETT.`)}`;
+const waFor = (card: Card) => `https://wa.me/${card.phone.replace(/\D/g, "")}?text=${encodeURIComponent(card.kind === "empresa" ? "Hola JENRETT, quiero conversar sobre un proyecto." : `Hola ${card.firstName}, te contacto desde la tarjeta JENRETT.`)}`;
 const telFor = (card: Card) => `tel:${card.phone.replace(/\s/g, "")}`;
 const modelFor = (card: Card) => fs.existsSync(path.join(process.cwd(), "public", "models", `${card.slug}.glb`)) ? `/models/${card.slug}.glb` : "";
 const people = cards.map((card) => {
@@ -25,7 +25,7 @@ const people = cards.map((card) => {
 });
 interface Props { selected?: string }
 const { selected } = Astro.props as Props;
-const first = people.find((p) => p.card.slug === selected) ?? people[0];
+const first = people.find((p) => p.card.slug === selected) ?? people[0];  // sin persona elegida: contacto general
 ---
 <!doctype html>
 <html lang="es">
@@ -55,8 +55,8 @@ const first = people.find((p) => p.card.slug === selected) ?? people[0];
         {people.map((p, i) => (
           <button class="member" type="button" role="tab" aria-selected={p === first ? "true" : "false"} aria-controls={`p-${p.card.slug}`}
             data-pick={p.card.slug} data-model={p.model}>
-            {p.photo ? <img src={p.photo} alt="" width="56" height="56" /> : <span class="ini">{initials(p.card)}</span>}
-            <span class="member__txt"><b>{p.card.firstName}</b><small>{p.card.title.split(" · ")[0]}</small></span>
+            {p.card.kind === "empresa" ? <img class="logo" src="/brand/jenrett-icon.png" alt="" width="56" height="56" /> : p.photo ? <img src={p.photo} alt="" width="56" height="56" /> : <span class="ini">{initials(p.card)}</span>}
+            <span class="member__txt"><b>{p.card.firstName}</b><small>{p.card.kind === "empresa" ? "Contacto general" : p.card.title.split(" · ")[0]}</small></span>
           </button>
         ))}
       </div>
@@ -102,7 +102,7 @@ const first = people.find((p) => p.card.slug === selected) ?? people[0];
       {people.map((p, i) => (
         <div class="person" id={`p-${p.card.slug}`} role="tabpanel" data-person={p.card.slug} hidden={p !== first}>
           <section class="who">
-            <h1>{p.card.firstName} <strong>{p.card.lastName}</strong></h1>
+            <h1>{p.card.kind === "empresa" ? <strong>{p.card.firstName}</strong> : <>{p.card.firstName} <strong>{p.card.lastName}</strong></>}</h1>
             <p>{p.card.title}</p>
           </section>
           <a class="save" href={`/${p.card.slug}.vcf`} download={`${p.fullName}.vcf`}>
@@ -239,14 +239,15 @@ const first = people.find((p) => p.card.slug === selected) ?? people[0];
 </style>
 
 <style>
-  .team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-  .member { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; cursor: pointer; text-align: left;
+  .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  .member { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 16px; cursor: pointer; text-align: center;
     background: rgba(255,255,255,.03); border: 1px solid rgba(12,214,255,.15); color: var(--text); font: inherit; transition: border-color .2s, background .2s; }
-  .member img, .member .ini { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; flex: none;
+  .member img, .member .ini { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; flex: none;
     border: 2px solid rgba(12,214,255,.25); display: grid; place-items: center; background: #0e3550; font-weight: 800; }
+  .member img.logo { object-fit: contain; padding: 8px; box-sizing: border-box; background: #06141f; }
   .member__txt { display: flex; flex-direction: column; min-width: 0; }
-  .member__txt b { font-size: 16px; }
-  .member__txt small { font-size: 12px; line-height: 1.25; color: var(--muted); }
+  .member__txt b { font-size: 15px; }
+  .member__txt small { font-size: 12px; line-height: 1.2; color: var(--muted); }
   .member[aria-selected="true"] { border-color: var(--cyan); background: rgba(12,214,255,.08); box-shadow: 0 0 0 1px var(--cyan) inset; }
   .member[aria-selected="true"] img { border-color: var(--cyan); }
   .member:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }

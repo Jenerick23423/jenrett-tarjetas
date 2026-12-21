@@ -20,6 +20,8 @@ export interface HoloData {
   photo: string;
   initials: string;
   accent: string;
+  /** Tarjeta de la empresa: logo y eslogan en vez de foto y nombre. */
+  company?: boolean;
 }
 
 const BRAND = { blue: "#0a9ff0", white: "#eef3f7", green: "#93cf2b", cyan: "#0cd6ff", night: "#030c15" };
@@ -202,7 +204,7 @@ export async function buildHologram(d: HoloData): Promise<string> {
   scene.add(beam);
 
   // --- Tarjeta (frente y reverso)
-  const front = await frontTexture(d);
+  const front = d.company ? await backTexture() : await frontTexture(d);
   const CW = 0.26, CH = (CW * 1400) / 1024, CD = 0.006;
   const edge = new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 1.1, roughness: 0.4 });
   const faceMat = (map: THREE.Texture) =>
