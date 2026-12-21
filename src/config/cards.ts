@@ -36,7 +36,7 @@ export const cards: Card[] = [
     website: "https://www.jenrett.com",
     instagram: "https://www.instagram.com/jenrett.soluciones/",
     linkedin: "https://www.linkedin.com/company/jenrett/",
-    photo: "michael-holo.png", // retrato en estilo holograma (fondo transparente)
+    photo: "michael.jpg",
     vcardPhoto: "michael-vcard.jpg",
     accent: "#0cd6ff",
   },
