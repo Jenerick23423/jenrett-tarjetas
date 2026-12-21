@@ -221,9 +221,9 @@ export async function buildHologram(d: HoloData): Promise<string> {
   const s = 0.045;
   const cubes = [
     // separados de la tarjeta y entre sí (antes se incrustaban en el borde superior)
-    { m: cube(BRAND.blue, s), p: new THREE.Vector3(0.034, cardY + CH / 2 + 0.16, 0) },
-    { m: cube(BRAND.white, s), p: new THREE.Vector3(-0.034, cardY + CH / 2 + 0.11, 0) },
-    { m: cube(BRAND.green, s), p: new THREE.Vector3(0.034, cardY + CH / 2 + 0.06, 0) },
+    { m: cube(BRAND.blue, s), p: new THREE.Vector3(0.042, cardY + CH / 2 + 0.195, 0) },
+    { m: cube(BRAND.white, s), p: new THREE.Vector3(-0.042, cardY + CH / 2 + 0.128, 0) },
+    { m: cube(BRAND.green, s), p: new THREE.Vector3(0.042, cardY + CH / 2 + 0.062, 0) },
   ];
   const iso = new THREE.Euler(Math.atan(1 / Math.SQRT2), Math.PI / 4, 0);
   cubes.forEach((c, i) => { c.m.name = `Cubo${i}`; c.m.position.copy(c.p); c.m.rotation.copy(iso); scene.add(c.m); });
