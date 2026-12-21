@@ -65,7 +65,7 @@ const actions = [
           interaction-prompt="none"
           shadow-intensity="0"
           exposure="1.05"
-          camera-orbit="0deg 80deg auto"
+          camera-orbit="180deg 82deg auto"
           field-of-view="30deg"
           ar
           ar-modes="webxr scene-viewer quick-look"
@@ -109,10 +109,6 @@ const actions = [
         Compartir esta tarjeta
       </button>
 
-      <aside class="qr">
-        <img src={`/qr/${card.slug}.svg`} alt={`Código QR de la tarjeta de ${fullName}`} width="120" height="120" />
-        <p><b>¿Estás en un computador?</b> Escanea con tu celular para ver el holograma en realidad aumentada.</p>
-      </aside>
 
       <footer class="foot">SI PUEDE IMAGINARSE, <b>PUEDE CONSTRUIRSE.</b></footer>
     </main>
@@ -221,12 +217,7 @@ const actions = [
     border: 1px solid rgba(120,190,255,.18); background: transparent; color: var(--text); font: 600 14px Inter, system-ui, sans-serif; }
   .share svg { width: 18px; height: 18px; fill: none; stroke: var(--cyan); stroke-width: 1.7; stroke-linecap: round; }
 
-  .qr { display: none; }
   @media (hover: hover) and (min-width: 900px) {
-    .qr { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 14px; border-radius: 16px; border: 1px dashed rgba(12,214,255,.3); }
-    .qr img { border-radius: 8px; background: #fff; padding: 4px; }
-    .qr p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
-    .qr b { color: var(--text); display: block; margin-bottom: 4px; }
   }
 
   .foot { margin-top: 26px; text-align: center; font-size: 10px; letter-spacing: .16em; color: #5d7488; }

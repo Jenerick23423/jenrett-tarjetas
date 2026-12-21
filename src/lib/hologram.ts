@@ -225,9 +225,10 @@ export async function buildHologram(d: HoloData): Promise<string> {
   // --- Cubos del logo, flotando sobre la tarjeta (formación del logo JENRETT)
   const s = 0.045;
   const cubes = [
-    { m: cube(BRAND.blue, s), p: new THREE.Vector3(0.026, cardY + CH / 2 + 0.105, 0) },
-    { m: cube(BRAND.white, s), p: new THREE.Vector3(-0.026, cardY + CH / 2 + 0.06, 0) },
-    { m: cube(BRAND.green, s), p: new THREE.Vector3(0.026, cardY + CH / 2 + 0.015, 0) },
+    // separados de la tarjeta y entre sí (antes se incrustaban en el borde superior)
+    { m: cube(BRAND.blue, s), p: new THREE.Vector3(0.034, cardY + CH / 2 + 0.205, 0) },
+    { m: cube(BRAND.white, s), p: new THREE.Vector3(-0.034, cardY + CH / 2 + 0.14, 0) },
+    { m: cube(BRAND.green, s), p: new THREE.Vector3(0.034, cardY + CH / 2 + 0.075, 0) },
   ];
   const iso = new THREE.Euler(Math.atan(1 / Math.SQRT2), Math.PI / 4, 0);
   cubes.forEach((c, i) => { c.m.name = `Cubo${i}`; c.m.position.copy(c.p); c.m.rotation.copy(iso); scene.add(c.m); });

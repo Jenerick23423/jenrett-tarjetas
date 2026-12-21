@@ -21,10 +21,11 @@ const fold = (line: string) => {
 };
 
 function photoLine(c: Card) {
-  if (!c.photo) return null;
-  const file = path.join(process.cwd(), "public", "team", c.photo);
+  const name = c.vcardPhoto ?? c.photo;
+  if (!name) return null;
+  const file = path.join(process.cwd(), "public", "team", name);
   if (!fs.existsSync(file)) return null;
-  const type = /\.png$/i.test(c.photo) ? "PNG" : "JPEG";
+  const type = /\.png$/i.test(name) ? "PNG" : "JPEG";
   return `PHOTO;ENCODING=b;TYPE=${type}:${fs.readFileSync(file).toString("base64")}`;
 }
 
