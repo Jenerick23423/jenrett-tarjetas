@@ -65,8 +65,15 @@ const actions = [
           interaction-prompt="none"
           shadow-intensity="0"
           exposure="1.05"
-          camera-orbit="180deg 82deg auto"
-          field-of-view="30deg"
+          camera-target="0m 0.29m 0m"
+          camera-orbit="180deg 86deg 1.5m"
+          min-camera-orbit="-Infinity 86deg 1.5m"
+          max-camera-orbit="Infinity 86deg 1.5m"
+          field-of-view="24deg"
+          min-field-of-view="24deg"
+          max-field-of-view="24deg"
+          disable-pan
+          touch-action="pan-y"
           ar
           ar-modes="webxr scene-viewer quick-look"
           ar-scale="auto"
@@ -175,7 +182,7 @@ const actions = [
   .badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: blink 1.8s infinite; }
   @keyframes blink { 50% { opacity: .35; } }
 
-  .holo { position: relative; height: min(56svh, 470px); margin: 6px -16px 0; }
+  .holo { position: relative; height: min(64svh, 580px); margin: 6px -16px 0; }
   .holo::before { content: ""; position: absolute; left: 50%; bottom: 8%; width: 62%; height: 40px; transform: translateX(-50%);
     border-radius: 50%; background: radial-gradient(ellipse, rgba(12,214,255,.35), transparent 70%); filter: blur(6px); opacity: .0; transition: opacity 1.2s; }
   .holo.is-ready::before { opacity: 1; }

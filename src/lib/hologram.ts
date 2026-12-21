@@ -92,7 +92,7 @@ async function frontTexture(d: HoloData) {
 
   // Foto grande: ocupa casi todo el ancho de la tarjeta (o iniciales si no hay foto)
   const cx = W / 2;
-  const px = m + 34, py = m + 150, pw = W - 2 * (m + 34), ph = 780;
+  const px = m + 34, py = m + 150, pw = W - 2 * (m + 34), ph = 700;
   g.save();
   g.shadowColor = BRAND.cyan; g.shadowBlur = 36;
   roundRect(g, px - 6, py - 6, pw + 12, ph + 12, 40);
@@ -117,21 +117,21 @@ async function frontTexture(d: HoloData) {
   // Nombre, cargo y dirección
   g.textAlign = "center"; g.textBaseline = "alphabetic";
   g.fillStyle = "#ffffff";
-  fitText(g, d.first, 300, 74, W - 200);
-  g.fillText(d.first, cx, 1052);
+  fitText(g, d.first, 400, 92, W - 180);
+  g.fillText(d.first, cx, 1000);
   const lastGrad = g.createLinearGradient(200, 0, W - 200, 0);
   lastGrad.addColorStop(0, "#ffffff"); lastGrad.addColorStop(0.55, "#dff8ff"); lastGrad.addColorStop(1, "#a5da2e");
   g.fillStyle = lastGrad;
-  fitText(g, d.last, 800, 84, W - 200);
-  g.fillText(d.last, cx, 1136);
+  fitText(g, d.last, 800, 104, W - 180);
+  g.fillText(d.last, cx, 1100);
   g.fillStyle = "#8fb0c6";
-  fitText(g, d.title, 500, 38, W - 220);
-  g.fillText(d.title, cx, 1196);
+  fitText(g, d.title, 600, 50, W - 160);
+  g.fillText(d.title, cx, 1180);
   // Línea y pie
   g.fillStyle = "rgba(12,214,255,0.55)";
-  g.fillRect(cx - 70, 1228, 140, 4);
-  g.fillStyle = BRAND.cyan; g.font = `600 34px ui-monospace, Menlo, monospace`;
-  g.fillText("TARJETA.JENRETT.COM", cx, 1290);
+  g.fillRect(cx - 70, 1218, 140, 4);
+  g.fillStyle = BRAND.cyan; g.font = `700 42px ui-monospace, Menlo, monospace`;
+  g.fillText("TARJETA.JENRETT.COM", cx, 1286);
 
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -218,12 +218,12 @@ export async function buildHologram(d: HoloData): Promise<string> {
   scene.add(card);
 
   // --- Cubos del logo, flotando sobre la tarjeta (formación del logo JENRETT)
-  const s = 0.045;
+  const s = 0.034;
   const cubes = [
     // separados de la tarjeta y entre sí (antes se incrustaban en el borde superior)
-    { m: cube(BRAND.blue, s), p: new THREE.Vector3(0.042, cardY + CH / 2 + 0.195, 0) },
-    { m: cube(BRAND.white, s), p: new THREE.Vector3(-0.042, cardY + CH / 2 + 0.128, 0) },
-    { m: cube(BRAND.green, s), p: new THREE.Vector3(0.042, cardY + CH / 2 + 0.062, 0) },
+    { m: cube(BRAND.blue, s), p: new THREE.Vector3(0.032, cardY + CH / 2 + 0.13, 0) },
+    { m: cube(BRAND.white, s), p: new THREE.Vector3(-0.032, cardY + CH / 2 + 0.088, 0) },
+    { m: cube(BRAND.green, s), p: new THREE.Vector3(0.032, cardY + CH / 2 + 0.046, 0) },
   ];
   const iso = new THREE.Euler(Math.atan(1 / Math.SQRT2), Math.PI / 4, 0);
   cubes.forEach((c, i) => { c.m.name = `Cubo${i}`; c.m.position.copy(c.p); c.m.rotation.copy(iso); scene.add(c.m); });
