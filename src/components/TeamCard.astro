@@ -97,15 +97,10 @@ const first = people.find((p) => p.card.slug === selected);
           </button>
           <div slot="progress-bar"></div>
         </model-viewer>
-        <!-- Mientras nadie elige: la mascota JENRETT (la de los Reels) flotando sobre el proyector -->
+        <!-- Mientras nadie elige: los 3 cubos del logo flotando sobre el proyector -->
         <div class="idle" data-idle hidden={!!first} aria-hidden="true">
           <div class="idle__glow"></div>
-          <svg class="idle__svg" viewBox="140 40 440 400" xmlns="http://www.w3.org/2000/svg">
-            <g class="idle__body">
-              <path d="M200 420 C210 330 240 280 290 262 L390 262 C440 280 470 330 480 420 Z" fill="#0d1b2a"/><path d="M250 420 L300 300 L380 300 L430 420 Z" fill="#12263a"/><path d="M340 60 C255 60 220 130 225 205 C228 250 250 285 290 300 L390 300 C430 285 452 250 455 205 C460 130 425 60 340 60 Z" fill="#0d1b2a" stroke="#1f3a55" stroke-width="2"/><path d="M340 80 C280 80 255 135 258 200 C260 240 278 268 300 280 L380 280 C402 268 420 240 422 200 C425 135 400 80 340 80 Z" fill="#050d16"/><polygon points="340,108 392,128 402,190 380,250 340,268 300,250 278,190 288,128" fill="#eef3f7"/><polygon points="340,108 392,128 340,165" fill="#dfe7ee"/><polygon points="288,128 340,108 340,165" fill="#ffffff"/><polygon points="278,190 340,165 300,250" fill="#d3dde6"/><polygon points="402,190 340,165 380,250" fill="#c6d2dd"/><polygon points="300,250 340,268 380,250 340,215" fill="#bccad6"/><rect class="visor" x="292" y="168" width="96" height="16" rx="3" fill="#05b5fb"/><rect x="300" y="172" width="30" height="8" rx="2" fill="#e6f8ff"/><rect x="350" y="172" width="30" height="8" rx="2" fill="#e6f8ff"/><polygon points="340,320 362,332 362,356 340,368 318,356 318,332" fill="#a5da2e"/><polygon points="340,320 362,332 340,344 318,332" fill="#c4ee5a"/><polygon points="340,344 362,332 362,356 340,368" fill="#7fb11c"/>
-            </g>
-            <g class="orb orb0"><g transform="translate(170 150)"><polygon points="0,-26 26,-12 26,14 0,28 -26,14 -26,-12" fill="#0a9ff0"/><polygon points="0,-26 26,-12 0,2 -26,-12" fill="#52c3ff"/><polygon points="0,2 26,-12 26,14 0,28" fill="#0677b8"/></g></g><g class="orb orb1"><g transform="translate(520 120)"><polygon points="0,-22 22,-10 22,12 0,24 -22,12 -22,-10" fill="#eef3f7"/><polygon points="0,-22 22,-10 0,2 -22,-10" fill="#ffffff"/><polygon points="0,2 22,-10 22,12 0,24" fill="#b9c6d2"/></g></g><g class="orb orb2"><g transform="translate(540 300)"><polygon points="0,-18 18,-8 18,10 0,20 -18,10 -18,-8" fill="#a5da2e"/><polygon points="0,-18 18,-8 0,2 -18,-8" fill="#c4ee5a"/><polygon points="0,2 18,-8 18,10 0,20" fill="#7fb11c"/></g></g>
-          </svg>
+          <div class="idle__cubes"><svg class="cube c1" viewBox="0 0 100 110"><path d="M50 4 96 30 50 56 4 30Z" fill="#4cc0ff"/><path d="M4 30 50 56 50 106 4 80Z" fill="#1e95f0"/><path d="M96 30 50 56 50 106 96 80Z" fill="#0b6cc6"/></svg><svg class="cube c2" viewBox="0 0 100 110"><path d="M50 4 96 30 50 56 4 30Z" fill="#ffffff"/><path d="M4 30 50 56 50 106 4 80Z" fill="#e2e7ee"/><path d="M96 30 50 56 50 106 96 80Z" fill="#c3ccd7"/></svg><svg class="cube c3" viewBox="0 0 100 110"><path d="M50 4 96 30 50 56 4 30Z" fill="#cdf35a"/><path d="M4 30 50 56 50 106 4 80Z" fill="#a8d932"/><path d="M96 30 50 56 50 106 96 80Z" fill="#85b51c"/></svg></div>
           <div class="idle__base"></div>
         </div>
         <div class="holo__loading" data-loading hidden={!first}><span></span>Materializando holograma…</div>
@@ -260,21 +255,19 @@ const first = people.find((p) => p.card.slug === selected);
 
 <style>
   [hidden] { display: none !important; }
-  .idle { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-  .idle__svg { width: min(78%, 320px); height: auto; position: relative; z-index: 1; margin-bottom: 18%; overflow: visible; }
-  .idle__body { animation: idleFloat 3.6s ease-in-out infinite; }
-  .idle .visor { animation: idleVisor 1.8s ease-in-out infinite; }
-  .idle .orb { animation: idleOrb 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  .idle .orb1 { animation-delay: -1.4s; } .idle .orb2 { animation-delay: -2.8s; }
-  .idle__glow { position: absolute; left: 50%; bottom: 12%; width: 56%; height: 46%; transform: translateX(-50%);
-    background: linear-gradient(to top, rgba(12,214,255,.22), rgba(12,214,255,0)); clip-path: polygon(25% 100%, 75% 100%, 100% 0, 0 0); }
+  .idle { position: absolute; inset: 0; pointer-events: none; }
+  .idle__cubes { position: absolute; left: 50%; bottom: 30%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .idle .cube { width: clamp(58px, 17vw, 84px); height: auto; filter: drop-shadow(0 0 14px rgba(12,214,255,.35));
+    animation: idleCube 3.6s ease-in-out infinite; }
+  .idle .c2 { animation-delay: -1.2s; } .idle .c3 { animation-delay: -2.4s; }
+  .idle__glow { position: absolute; left: 50%; bottom: 12%; width: 46%; height: 62%; transform: translateX(-50%);
+    background: linear-gradient(to top, rgba(12,214,255,.24), rgba(12,214,255,0)); clip-path: polygon(28% 100%, 72% 100%, 100% 0, 0 0); }
   .idle__base { position: absolute; left: 50%; bottom: 9%; width: 52%; height: 34px; transform: translateX(-50%); border-radius: 50%;
     background: radial-gradient(ellipse at center, #dff8ff 0 30%, #0cd6ff 46%, rgba(12,214,255,.25) 62%, transparent 72%);
     box-shadow: 0 0 40px rgba(12,214,255,.45); }
-  @keyframes idleFloat { 50% { transform: translateY(-10px); } }
-  @keyframes idleVisor { 50% { opacity: .55; } }
-  @keyframes idleOrb { 50% { transform: translateY(-14px) rotate(8deg); } }
-  @media (prefers-reduced-motion: reduce) { .idle__body, .idle .visor, .idle .orb { animation: none; } }
+  @keyframes idleCube { 50% { transform: translateY(-9px); } }
+  @media (prefers-reduced-motion: reduce) { .idle .cube { animation: none; } }
 
   .ask { margin: 22px 0 0; text-align: center; font-size: 20px; font-weight: 600; }
   .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
