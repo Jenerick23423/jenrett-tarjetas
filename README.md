@@ -16,3 +16,11 @@ npm install
 npm run build
 npx wrangler deploy
 ```
+
+## Modelos 3D para realidad aumentada (Android)
+
+Android abre la AR con Google Scene Viewer, que necesita el modelo como archivo real en internet
+(no sirve uno generado dentro del navegador). Por eso cada tarjeta tiene su modelo en
+`public/models/<slug>.glb`. Si cambian los datos o la foto de alguien, hay que volver a exportar
+su modelo; si el archivo no existe, la página lo genera en el navegador (se ve igual, pero la AR
+de Android no abre).

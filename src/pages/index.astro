@@ -1,18 +1,234 @@
 ---
-/** tarjeta.jenrett.com → lleva a la tarjeta principal. */
-import { cards } from "../config/cards";
-const target = `/${cards[0].slug}`;
+/**
+ * tarjeta.jenrett.com → Equipo JENRETT: eliges a la persona y se despliega su tarjeta 3D y sus contactos.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import Logo from "../components/Logo.astro";
+import { cards, cardUrl, initials, type Card } from "../config/cards";
+
+const waFor = (card: Card) => `https://wa.me/${card.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${card.firstName}, te contacto desde la tarjeta JENRETT.`)}`;
+const telFor = (card: Card) => `tel:${card.phone.replace(/\s/g, "")}`;
+const modelFor = (card: Card) => fs.existsSync(path.join(process.cwd(), "public", "models", `${card.slug}.glb`)) ? `/models/${card.slug}.glb` : "";
+const people = cards.map((card) => {
+  const wa = waFor(card), tel = telFor(card);
+  const actions = [
+    { label: "WhatsApp", href: wa, ext: true, color: "#93cf2b", icon: "M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z M9 8.6c.2-.5.6-.6 1-.5l.9 2-.7.9c.5 1.1 1.4 2 2.6 2.6l.9-.7 2 .9c.1.4 0 .8-.5 1-1.6.9-6.6-2.8-6.2-6.2Z" },
+    { label: "Llamar", href: tel, ext: false, color: "#0cd6ff", icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" },
+    { label: "Correo", href: `mailto:${card.email}`, ext: false, color: "#eef3f7", icon: "M3 6h18v12H3z M3 7l9 6 9-6" },
+    { label: "Sitio web", href: card.website, ext: true, color: "#05b5fb", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9m0-18C9.5 5.4 8.2 8.4 8.2 12s1.3 6.6 3.8 9M3.6 9h16.8M3.6 15h16.8" },
+    card.instagram && { label: "Instagram", href: card.instagram, ext: true, color: "#0cd6ff", icon: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z M17.4 6.6h.01" },
+    card.linkedin && { label: "LinkedIn", href: card.linkedin, ext: true, color: "#4f8dff", icon: "M4 4h16v16H4z M8 10.5V17 M8 7.3v.01 M11.5 17v-6.5 M11.5 13.2c0-1.6 1.1-2.7 2.5-2.7s2.5 1 2.5 2.7V17" },
+  ].filter(Boolean) as { label: string; href: string; ext: boolean; color: string; icon: string }[];
+  return { card, fullName: `${card.firstName} ${card.lastName}`.trim(), photo: card.photo ? `/team/${card.photo}` : "", model: modelFor(card), url: cardUrl(card), actions };
+});
+const first = people[0];
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content={`0; url=${target}`} />
-    <link rel="canonical" href={target} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#030c15" />
+    <title>Equipo JENRETT · Tarjetas digitales</title>
+    <meta name="description" content="Contacta al equipo JENRETT: elige a la persona, guarda su contacto o escríbele por WhatsApp." />
     <meta name="robots" content="noindex" />
-    <title>JENRETT · Tarjetas digitales</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline type="module" src="/vendor/model-viewer-4.4.0.min.js"></script>
+    <meta property="og:title" content="Equipo JENRETT" />
+    <meta property="og:image" content="/brand/jenrett-lockup.png" />
   </head>
-  <body style="background:#030c15;color:#e8f0f7;font-family:system-ui">
-    <p><a href={target} style="color:#0cd6ff">Abrir tarjeta JENRETT</a></p>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+
+    <main class="card">
+      <header class="top">
+        <a href="https://www.jenrett.com" aria-label="JENRETT"><Logo variant="lockup" height={30} /></a>
+        <span class="badge"><i></i> Equipo</span>
+      </header>
+
+      <!-- Elegir a quién contactar -->
+      <div class="team" role="tablist" aria-label="Elige con quién quieres hablar">
+        {people.map((p, i) => (
+          <button class="member" type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} aria-controls={`p-${p.card.slug}`}
+            data-pick={p.card.slug} data-model={p.model}>
+            {p.photo ? <img src={p.photo} alt="" width="56" height="56" /> : <span class="ini">{initials(p.card)}</span>}
+            <span class="member__txt"><b>{p.card.firstName}</b><small>{p.card.title.split(" · ")[0]}</small></span>
+          </button>
+        ))}
+      </div>
+
+      <section class="holo" data-holo>
+        <model-viewer
+          src={first.model}
+          class="mv"
+          alt="Holograma 3D de la tarjeta JENRETT"
+          camera-controls
+          auto-rotate
+          autoplay
+          auto-rotate-delay="0"
+          rotation-per-second="18deg"
+          interaction-prompt="none"
+          shadow-intensity="0"
+          exposure="1.05"
+          camera-target="0m 0.29m 0m"
+          camera-orbit="180deg 86deg 1.5m"
+          min-camera-orbit="-Infinity 86deg 1.5m"
+          max-camera-orbit="Infinity 86deg 1.5m"
+          field-of-view="24deg"
+          min-field-of-view="24deg"
+          max-field-of-view="24deg"
+          disable-pan
+          touch-action="pan-y"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          ar-scale="auto"
+          ar-placement="floor"
+          disable-zoom
+        >
+          <button slot="ar-button" class="ar-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10" /></svg>
+            Ver en tu espacio (AR)
+          </button>
+          <div slot="progress-bar"></div>
+        </model-viewer>
+        <div class="holo__loading" data-loading><span></span>Materializando holograma…</div>
+        <p class="holo__hint">Arrastra para girar</p>
+      </section>
+
+      {people.map((p, i) => (
+        <div class="person" id={`p-${p.card.slug}`} role="tabpanel" data-person={p.card.slug} hidden={i !== 0}>
+          <section class="who">
+            <h1>{p.card.firstName} <strong>{p.card.lastName}</strong></h1>
+            <p>{p.card.title}</p>
+          </section>
+          <a class="save" href={`/${p.card.slug}.vcf`} download={`${p.fullName}.vcf`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" /></svg>
+            Guardar contacto
+          </a>
+          <ul class="actions">
+            {p.actions.map((a) => (
+              <li>
+                <a href={a.href} target={a.ext ? "_blank" : undefined} rel={a.ext ? "noopener" : undefined} style={`--c:${a.color}`}>
+                  <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={a.icon} /></svg></span>
+                  {a.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <footer class="foot">SI PUEDE IMAGINARSE, <b>PUEDE CONSTRUIRSE.</b></footer>
+    </main>
+
+    <script>
+      const holo = document.querySelector<HTMLElement>("[data-holo]")!;
+      const mv = holo.querySelector("model-viewer") as HTMLElement & { src: string };
+      const loading = holo.querySelector<HTMLElement>("[data-loading]")!;
+      mv.addEventListener("load", () => { loading.hidden = true; holo.classList.add("is-ready"); });
+
+      const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+      function pick(slug: string) {
+        const tab = tabs.find((t) => t.dataset.pick === slug) ?? tabs[0];
+        tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+        document.querySelectorAll<HTMLElement>("[data-person]").forEach((p) => { p.hidden = p.dataset.person !== tab.dataset.pick; });
+        if (tab.dataset.model && !mv.src.endsWith(tab.dataset.model)) { holo.classList.remove("is-ready"); loading.hidden = false; mv.src = tab.dataset.model; }
+        history.replaceState(null, "", `?p=${tab.dataset.pick}`);
+      }
+      tabs.forEach((t) => t.addEventListener("click", () => pick(t.dataset.pick!)));
+      const start = new URLSearchParams(location.search).get("p");
+      if (start) pick(start);
+    </script>
   </body>
 </html>
+
+<style is:global>
+  :root { --night: #030c15; --cyan: #0cd6ff; --blue: #05b5fb; --green: #a5da2e; --text: #e8f0f7; --muted: #8399ad; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--night); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { min-height: 100svh; }
+  a { color: inherit; }
+</style>
+
+<style>
+  .bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 22%, rgba(12,214,255,.14), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 80% 90%, rgba(165,218,46,.06), transparent 70%),
+      linear-gradient(180deg, #030c15, #05111d 60%, #030c15); }
+  .bg::after { content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image: linear-gradient(rgba(120,190,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(120,190,255,.05) 1px, transparent 1px);
+    background-size: 32px 32px; mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 70%); }
+
+  .card { width: min(460px, 100% - 32px); margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom)); }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 99px; border: 1px solid rgba(12,214,255,.3);
+    font: 600 10px/1 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+  .badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: blink 1.8s infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  .holo { position: relative; height: min(64svh, 580px); margin: 6px -16px 0; }
+  .holo::before { content: ""; position: absolute; left: 50%; bottom: 8%; width: 62%; height: 40px; transform: translateX(-50%);
+    border-radius: 50%; background: radial-gradient(ellipse, rgba(12,214,255,.35), transparent 70%); filter: blur(6px); opacity: .0; transition: opacity 1.2s; }
+  .holo.is-ready::before { opacity: 1; }
+  .mv { width: 100%; height: 100%; background: transparent; --poster-color: transparent; opacity: 0; transition: opacity 1.2s ease; }
+  .holo.is-ready .mv { opacity: 1; }
+  .holo__loading { position: absolute; inset: 0; display: grid; place-content: center; gap: 14px; justify-items: center;
+    font: 600 11px ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .holo__loading span { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(12,214,255,.2); border-top-color: var(--cyan); animation: spin 1s linear infinite; }
+  .holo__loading[hidden] { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .holo__hint { position: absolute; left: 0; right: 0; bottom: 4px; margin: 0; text-align: center; font-size: 11px; color: #5d7488; letter-spacing: .08em; }
+  .ar-btn { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 18px; border-radius: 99px; border: 1px solid rgba(12,214,255,.55); cursor: pointer;
+    background: rgba(3,12,21,.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: #dffaff; font: 600 13px Inter, system-ui, sans-serif; box-shadow: 0 0 26px rgba(12,214,255,.25); white-space: nowrap; }
+  .ar-btn svg { width: 18px; height: 18px; fill: none; stroke: var(--cyan); stroke-width: 1.8; stroke-linejoin: round; }
+
+  .who { text-align: center; margin-top: 4px; }
+  .who h1 { margin: 0; font-size: clamp(30px, 8.5vw, 38px); font-weight: 300; letter-spacing: -.035em; line-height: 1.05; }
+  .who h1 strong { font-weight: 800; background: linear-gradient(90deg, #fff, #dff8ff 50%, var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .who p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+  .save { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px; height: 58px; border-radius: 16px;
+    background: linear-gradient(135deg, #b4e63f, #93cf2b); color: #071305; text-decoration: none; font: 700 17px Inter, system-ui, sans-serif;
+    box-shadow: 0 10px 34px rgba(147,207,43,.32), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .2s; }
+  .save:active { transform: scale(.98); }
+  .save svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .actions { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .actions a { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 12px; border-radius: 16px; text-decoration: none; font-size: 12.5px; font-weight: 600;
+    border: 1px solid rgba(120,190,255,.12); background: linear-gradient(160deg, rgba(14,34,54,.7), rgba(4,14,24,.75)); transition: border-color .25s, transform .2s; }
+  .actions a:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+  .actions a:active { transform: scale(.97); }
+  .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+  .ic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .share { width: 100%; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px; cursor: pointer;
+    border: 1px solid rgba(120,190,255,.18); background: transparent; color: var(--text); font: 600 14px Inter, system-ui, sans-serif; }
+  .share svg { width: 18px; height: 18px; fill: none; stroke: var(--cyan); stroke-width: 1.7; stroke-linecap: round; }
+
+  @media (hover: hover) and (min-width: 900px) {
+  }
+
+  .foot { margin-top: 26px; text-align: center; font-size: 10px; letter-spacing: .16em; color: #5d7488; }
+  .foot b { color: var(--text); }
+
+  @media (prefers-reduced-motion: reduce) { .badge i, .holo__loading span { animation: none; } }
+</style>
+
+<style>
+  .team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .member { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; cursor: pointer; text-align: left;
+    background: rgba(255,255,255,.03); border: 1px solid rgba(12,214,255,.15); color: var(--text); font: inherit; transition: border-color .2s, background .2s; }
+  .member img, .member .ini { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; flex: none;
+    border: 2px solid rgba(12,214,255,.25); display: grid; place-items: center; background: #0e3550; font-weight: 800; }
+  .member__txt { display: flex; flex-direction: column; min-width: 0; }
+  .member__txt b { font-size: 16px; }
+  .member__txt small { font-size: 12px; line-height: 1.25; color: var(--muted); }
+  .member[aria-selected="true"] { border-color: var(--cyan); background: rgba(12,214,255,.08); box-shadow: 0 0 0 1px var(--cyan) inset; }
+  .member[aria-selected="true"] img { border-color: var(--cyan); }
+  .member:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+</style>
