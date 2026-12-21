@@ -57,6 +57,19 @@ export const cards: Card[] = [
     vcardPhoto: "cristopher-vcard.jpg",
     accent: "#0cd6ff",
   },
+  {
+    slug: "ignacio",
+    firstName: "Ignacio",
+    lastName: "Ordoñez",
+    title: "Jefe de Producción · JENRETT SpA",
+    company: "JENRETT SpA",
+    phone: "+56 9 7635 4016",
+    email: "ingenieria@jenrett.com",
+    website: "https://www.jenrett.com",
+    instagram: "https://www.instagram.com/jenrett.soluciones/",
+    linkedin: "https://www.linkedin.com/company/jenrett/",
+    accent: "#0cd6ff",
+  },
 ];
 
 export const SITE = "https://tarjeta.jenrett.com";

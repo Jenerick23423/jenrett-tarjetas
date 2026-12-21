@@ -63,9 +63,9 @@ const first = people.find((p) => p.card.slug === selected);
         ))}
       </div>
 
-      <section class="holo" data-holo hidden={!first}>
+      <section class="holo" data-holo>
         <model-viewer
-          src={first?.model}
+          src={first?.model ?? "/models/jenrett.glb"}
           class="mv"
           alt="Holograma 3D de la tarjeta JENRETT"
           camera-controls
@@ -98,7 +98,7 @@ const first = people.find((p) => p.card.slug === selected);
           <div slot="progress-bar"></div>
         </model-viewer>
         <div class="holo__loading" data-loading><span></span>Materializando holograma…</div>
-        <p class="holo__hint">Arrastra para girar</p>
+        <p class="holo__hint" data-hint>{first ? "Arrastra para girar" : "Toca a una persona para ver su tarjeta"}</p>
       </section>
 
       {people.map((p, i) => (
@@ -143,13 +143,17 @@ const first = people.find((p) => p.card.slug === selected);
       function pick(slug: string) {
         const tab = tabs.find((t) => t.dataset.pick === slug) ?? tabs[0];
         tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
-        holo.hidden = false; share.hidden = false;
+        share.hidden = false;
+        document.querySelector<HTMLElement>("[data-hint]")!.textContent = "Arrastra para girar";
         document.querySelector<HTMLElement>(".ask")!.hidden = true;
         document.querySelectorAll<HTMLElement>("[data-person]").forEach((p) => { p.hidden = p.dataset.person !== tab.dataset.pick; });
         if (tab.dataset.model && !(mv.src || "").endsWith(tab.dataset.model)) { holo.classList.remove("is-ready"); loading.hidden = false; mv.src = tab.dataset.model; }
         history.replaceState(null, "", `/${tab.dataset.pick}`);
       }
       tabs.forEach((t) => t.addEventListener("click", () => pick(t.dataset.pick!)));
+      // Mientras la visita elige, las tarjetas se descargan por detrás: al tocar aparecen casi al instante
+      const preload = () => tabs.forEach((t) => t.dataset.model && fetch(t.dataset.model).catch(() => {}));
+      ("requestIdleCallback" in window ? (window as any).requestIdleCallback : setTimeout)(preload, 1500);
       const start = new URLSearchParams(location.search).get("p");
       if (start) pick(start);
 
