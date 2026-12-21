@@ -29,7 +29,7 @@ export const cards: Card[] = [
     slug: "michael",
     firstName: "Michael",
     lastName: "Ramírez", // TODO: confirmar apellido
-    title: "Fundador · JENRETT SpA", // TODO: confirmar cargo
+    title: "Gerente General · JENRETT SpA",
     company: "JENRETT SpA",
     phone: "+56 9 8639 7333", // TODO: confirmar número para la agenda
     email: "contacto@jenrett.com", // TODO: confirmar correo
